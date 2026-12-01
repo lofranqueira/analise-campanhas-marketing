@@ -1,177 +1,177 @@
+```sql
+-- ============================================================
+-- PROJECT: Marketing Campaign Analysis and Customer Conversion
+-- TOOL: PostgreSQL
+-- DATASET: Bank Marketing - UCI Machine Learning Repository
+--
+-- OBJECTIVE:
+-- Analyze factors associated with customer conversion
+-- in a bank's direct marketing campaigns.
+--
+-- MAIN KPI:
+-- Conversion rate = customers who accepted the offer /
+--                    total contacts * 100
+--
+-- TABLE: campanhas_marketing
+-- RECORDS: 41,188
+-- ============================================================
+
 
 -- ============================================================
--- PROJETO: Análise de Campanhas de Marketing e Conversão
--- FERRAMENTA: PostgreSQL
--- BASE DE DADOS: Bank Marketing - UCI Machine Learning Repository
---
--- OBJETIVO:
--- Analisar os fatores associados à conversão de clientes
--- em campanhas de marketing direto de uma instituição bancária.
---
--- INDICADOR PRINCIPAL:
--- Taxa de conversão = clientes que aceitaram a oferta /
---                     total de contatos * 100
---
--- TABELA: campanhas_marketing
--- REGISTROS: 41.188
--- ============================================================
-
-
--- ============================================================
--- 1. INDICADORES GERAIS DA CAMPANHA
+-- 1. OVERALL CAMPAIGN INDICATORS
 -- ============================================================
 
 SELECT
-    COUNT(*) AS total_registros,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
-    COUNT(*) FILTER (WHERE y = 'no') AS nao_conversoes,
+    COUNT(*) AS total_records,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
+    COUNT(*) FILTER (WHERE y = 'no') AS non_conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing;
 
 
 -- ============================================================
--- 2. QUALIDADE DOS DADOS
+-- 2. DATA QUALITY
 -- ============================================================
 
--- 2.1 Verificação de valores ausentes e categorias desconhecidas
+-- 2.1 Check for missing values and unknown categories
 
 SELECT
-    COUNT(*) AS total_registros,
-    COUNT(*) FILTER (WHERE age IS NULL) AS idade_ausente,
-    COUNT(*) FILTER (WHERE job = 'unknown') AS profissao_desconhecida,
-    COUNT(*) FILTER (WHERE marital = 'unknown') AS estado_civil_desconhecido,
-    COUNT(*) FILTER (WHERE education = 'unknown') AS escolaridade_desconhecida,
-    COUNT(*) FILTER (WHERE y IS NULL) AS resultado_ausente
+    COUNT(*) AS total_records,
+    COUNT(*) FILTER (WHERE age IS NULL) AS missing_age,
+    COUNT(*) FILTER (WHERE job = 'unknown') AS unknown_job,
+    COUNT(*) FILTER (WHERE marital = 'unknown') AS unknown_marital_status,
+    COUNT(*) FILTER (WHERE education = 'unknown') AS unknown_education,
+    COUNT(*) FILTER (WHERE y IS NULL) AS missing_outcome
 FROM campanhas_marketing;
 
 
--- 2.2 Verificação de registros duplicados
+-- 2.2 Check for duplicate records
 
 SELECT
-    COUNT(*) AS total_registros,
+    COUNT(*) AS total_records,
     COUNT(DISTINCT (
         age, job, marital, education, default_credit,
         housing, loan, contact, month, day_of_week,
         duration, campaign, pdays, previous, poutcome,
         emp_var_rate, cons_price_idx, cons_conf_idx,
         euribor3m, nr_employed, y
-    )) AS registros_unicos
+    )) AS unique_records
 FROM campanhas_marketing;
 
 
 -- ============================================================
--- 3. PERFIL DOS CLIENTES E TAXA DE CONVERSÃO
+-- 3. CUSTOMER PROFILE AND CONVERSION RATE
 -- ============================================================
 
--- 3.1 Conversão por profissão
+-- 3.1 Conversion rate by job
 
 SELECT
-    job AS profissao,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    job AS job,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY job
-ORDER BY taxa_conversao DESC;
+ORDER BY conversion_rate DESC;
 
 
--- 3.2 Conversão por estado civil
+-- 3.2 Conversion rate by marital status
 
 SELECT
-    marital AS estado_civil,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    marital AS marital_status,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY marital
-ORDER BY taxa_conversao DESC;
+ORDER BY conversion_rate DESC;
 
 
--- 3.3 Conversão por escolaridade
+-- 3.3 Conversion rate by education
 
 SELECT
-    education AS escolaridade,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    education AS education,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY education
-ORDER BY taxa_conversao DESC;
+ORDER BY conversion_rate DESC;
 
 
--- 3.4 Conversão por faixa etária
+-- 3.4 Conversion rate by age group
 
 SELECT
-    faixa_etaria,
-    total_contatos,
-    conversoes,
+    age_group,
+    total_contacts,
+    conversions,
     ROUND(
-        conversoes * 100.0 / total_contatos,
+        conversions * 100.0 / total_contacts,
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM (
     SELECT
         CASE
-            WHEN age <= 30 THEN 'Até 30 anos'
-            WHEN age <= 45 THEN '31 a 45 anos'
-            WHEN age <= 60 THEN '46 a 60 anos'
-            ELSE 'Acima de 60 anos'
-        END AS faixa_etaria,
-        COUNT(*) AS total_contatos,
-        COUNT(*) FILTER (WHERE y = 'yes') AS conversoes
+            WHEN age <= 30 THEN 'Up to 30 years'
+            WHEN age <= 45 THEN '31 to 45 years'
+            WHEN age <= 60 THEN '46 to 60 years'
+            ELSE 'Over 60 years'
+        END AS age_group,
+        COUNT(*) AS total_contacts,
+        COUNT(*) FILTER (WHERE y = 'yes') AS conversions
     FROM campanhas_marketing
     GROUP BY 1
-) AS resultado
+) AS result
 ORDER BY
-    CASE faixa_etaria
-        WHEN 'Até 30 anos' THEN 1
-        WHEN '31 a 45 anos' THEN 2
-        WHEN '46 a 60 anos' THEN 3
+    CASE age_group
+        WHEN 'Up to 30 years' THEN 1
+        WHEN '31 to 45 years' THEN 2
+        WHEN '46 to 60 years' THEN 3
         ELSE 4
     END;
 
 
 -- ============================================================
--- 4. CARACTERÍSTICAS DOS CONTATOS E DA CAMPANHA
+-- 4. CONTACT AND CAMPAIGN CHARACTERISTICS
 -- ============================================================
 
--- 4.1 Conversão por canal de contato
+-- 4.1 Conversion rate by contact channel
 
 SELECT
-    contact AS canal_contato,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    contact AS contact_channel,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY contact
-ORDER BY taxa_conversao DESC;
+ORDER BY conversion_rate DESC;
 
 
--- 4.2 Conversão por mês
+-- 4.2 Conversion rate by month
 
 SELECT
-    month AS mes,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    month AS month,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY month
 ORDER BY
@@ -191,16 +191,16 @@ ORDER BY
     END;
 
 
--- 4.3 Conversão por dia da semana
+-- 4.3 Conversion rate by day of the week
 
 SELECT
-    day_of_week AS dia_semana,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    day_of_week AS day_of_week,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY day_of_week
 ORDER BY
@@ -213,299 +213,300 @@ ORDER BY
     END;
 
 
--- 4.4 Conversão por quantidade de contatos na campanha atual
+-- 4.4 Conversion rate by number of contacts in the current campaign
 
 SELECT
-    faixa_contatos,
-    total_contatos,
-    conversoes,
+    contact_group,
+    total_contacts,
+    conversions,
     ROUND(
-        conversoes * 100.0 / total_contatos,
+        conversions * 100.0 / total_contacts,
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM (
     SELECT
         CASE
-            WHEN campaign = 1 THEN '1 contato'
-            WHEN campaign = 2 THEN '2 contatos'
-            WHEN campaign = 3 THEN '3 contatos'
-            WHEN campaign = 4 THEN '4 contatos'
-            ELSE '5 ou mais contatos'
-        END AS faixa_contatos,
+            WHEN campaign = 1 THEN '1 contact'
+            WHEN campaign = 2 THEN '2 contacts'
+            WHEN campaign = 3 THEN '3 contacts'
+            WHEN campaign = 4 THEN '4 contacts'
+            ELSE '5 or more contacts'
+        END AS contact_group,
         CASE
             WHEN campaign = 1 THEN 1
             WHEN campaign = 2 THEN 2
             WHEN campaign = 3 THEN 3
             WHEN campaign = 4 THEN 4
             ELSE 5
-        END AS ordem,
-        COUNT(*) AS total_contatos,
-        COUNT(*) FILTER (WHERE y = 'yes') AS conversoes
+        END AS sort_order,
+        COUNT(*) AS total_contacts,
+        COUNT(*) FILTER (WHERE y = 'yes') AS conversions
     FROM campanhas_marketing
     GROUP BY 1, 2
-) AS resultado
-ORDER BY ordem;
+) AS result
+ORDER BY sort_order;
 
 
--- 4.5 Conversão por duração da ligação
+-- 4.5 Conversion rate by call duration
 
 SELECT
-    faixa_duracao,
-    total_contatos,
-    conversoes,
+    duration_group,
+    total_contacts,
+    conversions,
     ROUND(
-        conversoes * 100.0 / total_contatos,
+        conversions * 100.0 / total_contacts,
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM (
     SELECT
         CASE
-            WHEN duration <= 120 THEN 'Até 2 minutos'
-            WHEN duration <= 300 THEN '2 a 5 minutos'
-            WHEN duration <= 600 THEN '5 a 10 minutos'
-            ELSE 'Acima de 10 minutos'
-        END AS faixa_duracao,
-        COUNT(*) AS total_contatos,
-        COUNT(*) FILTER (WHERE y = 'yes') AS conversoes
+            WHEN duration <= 120 THEN 'Up to 2 minutes'
+            WHEN duration <= 300 THEN '2 to 5 minutes'
+            WHEN duration <= 600 THEN '5 to 10 minutes'
+            ELSE 'Over 10 minutes'
+        END AS duration_group,
+        COUNT(*) AS total_contacts,
+        COUNT(*) FILTER (WHERE y = 'yes') AS conversions
     FROM campanhas_marketing
     GROUP BY 1
-) AS resultado
+) AS result
 ORDER BY
-    CASE faixa_duracao
-        WHEN 'Até 2 minutos' THEN 1
-        WHEN '2 a 5 minutos' THEN 2
-        WHEN '5 a 10 minutos' THEN 3
+    CASE duration_group
+        WHEN 'Up to 2 minutes' THEN 1
+        WHEN '2 to 5 minutes' THEN 2
+        WHEN '5 to 10 minutes' THEN 3
         ELSE 4
     END;
 
 
 -- ============================================================
--- 5. HISTÓRICO DE CONTATOS E CAMPANHAS ANTERIORES
+-- 5. PREVIOUS CONTACT AND CAMPAIGN HISTORY
 -- ============================================================
 
--- 5.1 Conversão por resultado da campanha anterior
+-- 5.1 Conversion rate by outcome of the previous campaign
 
 SELECT
-    poutcome AS resultado_anterior,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    poutcome AS previous_campaign_outcome,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY poutcome
-ORDER BY taxa_conversao DESC;
+ORDER BY conversion_rate DESC;
 
 
--- 5.2 Conversão por quantidade de contatos anteriores
+-- 5.2 Conversion rate by number of previous contacts
 
 SELECT
-    faixa_contatos_anteriores,
-    total_contatos,
-    conversoes,
+    previous_contact_group,
+    total_contacts,
+    conversions,
     ROUND(
-        conversoes * 100.0 / total_contatos,
+        conversions * 100.0 / total_contacts,
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM (
     SELECT
         CASE
-            WHEN previous = 0 THEN 'Nenhum contato anterior'
-            WHEN previous = 1 THEN '1 contato anterior'
-            WHEN previous = 2 THEN '2 contatos anteriores'
-            WHEN previous = 3 THEN '3 contatos anteriores'
-            ELSE '4 ou mais contatos anteriores'
-        END AS faixa_contatos_anteriores,
+            WHEN previous = 0 THEN 'No previous contacts'
+            WHEN previous = 1 THEN '1 previous contact'
+            WHEN previous = 2 THEN '2 previous contacts'
+            WHEN previous = 3 THEN '3 previous contacts'
+            ELSE '4 or more previous contacts'
+        END AS previous_contact_group,
         CASE
             WHEN previous = 0 THEN 1
             WHEN previous = 1 THEN 2
             WHEN previous = 2 THEN 3
             WHEN previous = 3 THEN 4
             ELSE 5
-        END AS ordem,
-        COUNT(*) AS total_contatos,
-        COUNT(*) FILTER (WHERE y = 'yes') AS conversoes
+        END AS sort_order,
+        COUNT(*) AS total_contacts,
+        COUNT(*) FILTER (WHERE y = 'yes') AS conversions
     FROM campanhas_marketing
     GROUP BY 1, 2
-) AS resultado
-ORDER BY ordem;
+) AS result
+ORDER BY sort_order;
 
 
--- 5.3 Conversão por dias desde o último contato
+-- 5.3 Conversion rate by days since the last contact
 
 SELECT
-    periodo_ultimo_contato,
-    total_contatos,
-    conversoes,
+    last_contact_period,
+    total_contacts,
+    conversions,
     ROUND(
-        conversoes * 100.0 / total_contatos,
+        conversions * 100.0 / total_contacts,
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM (
     SELECT
         CASE
-            WHEN pdays = 999 THEN 'Nunca contatado'
-            WHEN pdays <= 30 THEN 'Até 30 dias'
-            WHEN pdays <= 180 THEN '31 a 180 dias'
-            ELSE 'Acima de 180 dias'
-        END AS periodo_ultimo_contato,
-        COUNT(*) AS total_contatos,
-        COUNT(*) FILTER (WHERE y = 'yes') AS conversoes
+            WHEN pdays = 999 THEN 'Never contacted'
+            WHEN pdays <= 30 THEN 'Up to 30 days'
+            WHEN pdays <= 180 THEN '31 to 180 days'
+            ELSE 'Over 180 days'
+        END AS last_contact_period,
+        COUNT(*) AS total_contacts,
+        COUNT(*) FILTER (WHERE y = 'yes') AS conversions
     FROM campanhas_marketing
     GROUP BY 1
-) AS resultado
+) AS result
 ORDER BY
-    CASE periodo_ultimo_contato
-        WHEN 'Nunca contatado' THEN 1
-        WHEN 'Até 30 dias' THEN 2
-        WHEN '31 a 180 dias' THEN 3
+    CASE last_contact_period
+        WHEN 'Never contacted' THEN 1
+        WHEN 'Up to 30 days' THEN 2
+        WHEN '31 to 180 days' THEN 3
         ELSE 4
     END;
 
 
 -- ============================================================
--- 6. CARACTERÍSTICAS FINANCEIRAS DOS CLIENTES
+-- 6. CUSTOMERS' FINANCIAL CHARACTERISTICS
 -- ============================================================
 
--- 6.1 Conversão por financiamento habitacional
+-- 6.1 Conversion rate by housing loan status
 
 SELECT
-    housing AS financiamento_habitacional,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    housing AS housing_loan,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY housing
-ORDER BY taxa_conversao DESC;
+ORDER BY conversion_rate DESC;
 
 
--- 6.2 Conversão por empréstimo pessoal
+-- 6.2 Conversion rate by personal loan status
 
 SELECT
-    loan AS emprestimo_pessoal,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    loan AS personal_loan,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY loan
-ORDER BY taxa_conversao DESC;
+ORDER BY conversion_rate DESC;
 
 
--- 6.3 Conversão por situação de crédito
+-- 6.3 Conversion rate by credit default status
 
 SELECT
-    default_credit AS situacao_credito,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    default_credit AS credit_default_status,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY default_credit
-ORDER BY taxa_conversao DESC;
+ORDER BY conversion_rate DESC;
 
 
 -- ============================================================
--- 7. INDICADORES ECONÔMICOS E TAXA DE CONVERSÃO
+-- 7. ECONOMIC INDICATORS AND CONVERSION RATE
 -- ============================================================
 
--- 7.1 Conversão por taxa de variação do emprego
+-- 7.1 Conversion rate by employment variation rate
 
 SELECT
-    emp_var_rate AS taxa_variacao_emprego,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    emp_var_rate AS employment_variation_rate,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY emp_var_rate
 ORDER BY emp_var_rate;
 
 
--- 7.2 Conversão por índice de preços ao consumidor
+-- 7.2 Conversion rate by consumer price index
 
 SELECT
-    cons_price_idx AS indice_precos,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    cons_price_idx AS consumer_price_index,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY cons_price_idx
 ORDER BY cons_price_idx;
 
 
--- 7.3 Conversão por índice de confiança do consumidor
+-- 7.3 Conversion rate by consumer confidence index
 
 SELECT
-    cons_conf_idx AS indice_confianca,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    cons_conf_idx AS consumer_confidence_index,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY cons_conf_idx
 ORDER BY cons_conf_idx;
 
 
--- 7.4 Conversão por faixa da taxa Euribor
+-- 7.4 Conversion rate by Euribor interest rate range
 
 SELECT
-    faixa_euribor,
-    total_contatos,
-    conversoes,
+    euribor_group,
+    total_contacts,
+    conversions,
     ROUND(
-        conversoes * 100.0 / total_contatos,
+        conversions * 100.0 / total_contacts,
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM (
     SELECT
         CASE
-            WHEN euribor3m <= 1.0 THEN 'Até 1,0'
-            WHEN euribor3m <= 2.0 THEN 'Acima de 1,0 até 2,0'
-            WHEN euribor3m <= 3.0 THEN 'Acima de 2,0 até 3,0'
-            WHEN euribor3m <= 4.0 THEN 'Acima de 3,0 até 4,0'
-            ELSE 'Acima de 4,0'
-        END AS faixa_euribor,
+            WHEN euribor3m <= 1.0 THEN 'Up to 1.0'
+            WHEN euribor3m <= 2.0 THEN 'Above 1.0 up to 2.0'
+            WHEN euribor3m <= 3.0 THEN 'Above 2.0 up to 3.0'
+            WHEN euribor3m <= 4.0 THEN 'Above 3.0 up to 4.0'
+            ELSE 'Above 4.0'
+        END AS euribor_group,
         CASE
             WHEN euribor3m <= 1.0 THEN 1
             WHEN euribor3m <= 2.0 THEN 2
             WHEN euribor3m <= 3.0 THEN 3
             WHEN euribor3m <= 4.0 THEN 4
             ELSE 5
-        END AS ordem,
-        COUNT(*) AS total_contatos,
-        COUNT(*) FILTER (WHERE y = 'yes') AS conversoes
+        END AS sort_order,
+        COUNT(*) AS total_contacts,
+        COUNT(*) FILTER (WHERE y = 'yes') AS conversions
     FROM campanhas_marketing
     GROUP BY 1, 2
-) AS resultado
-ORDER BY ordem;
+) AS result
+ORDER BY sort_order;
 
 
--- 7.5 Conversão por número de empregados
+-- 7.5 Conversion rate by number of employees
 
 SELECT
-    nr_employed AS numero_empregados,
-    COUNT(*) AS total_contatos,
-    COUNT(*) FILTER (WHERE y = 'yes') AS conversoes,
+    nr_employed AS number_of_employees,
+    COUNT(*) AS total_contacts,
+    COUNT(*) FILTER (WHERE y = 'yes') AS conversions,
     ROUND(
         COUNT(*) FILTER (WHERE y = 'yes') * 100.0 / COUNT(*),
         2
-    ) AS taxa_conversao
+    ) AS conversion_rate
 FROM campanhas_marketing
 GROUP BY nr_employed
 ORDER BY nr_employed;
+```
